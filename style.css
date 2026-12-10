@@ -5,8 +5,8 @@
    2. Home (hero + stats)
    3. Shared section styles
    4. About
-   5. Education
-   6. Skills
+   5. Education (now a subsection inside About)
+   6. Skills (percentage bars)
    7. Certificates
    8. Projects
    9. Contact (+ form)
@@ -346,17 +346,27 @@ body {
 
 /* heading + underline use the default left alignment shared by all sections */
 
-/* full-width card: same recipe as education / skill / contact cards */
+/* one card, two columns: description | education (stacks on small screens) */
 .about-card {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2.5rem;
+    align-items: stretch;
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.75rem;
-    display: grid;
-    grid-template-columns: 1.6fr 1fr;   /* text | quick facts */
-    gap: 2rem;
-    align-items: start;
+    transition: border-color 0.25s;
 }
+.about-card:hover { border-color: var(--accent); }
+.about-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;   /* button keeps its own width */
+}
+/* pin the resume button to the bottom, so only the card padding is below it */
+.about-text .btn-primary { margin-top: auto; }
 .about-text p { color: var(--text-muted); margin-bottom: 1rem; }
 .about-text strong { color: var(--text); font-weight: 600; }
 
@@ -393,9 +403,33 @@ body {
 }
 .about-facts dd { font-size: 0.9rem; color: var(--text); }
 
-/* about – mobile */
+/* education column inside the About card */
+.about-education { min-width: 0; }
+.about-subtitle-tag {
+    font-family: var(--font-mono);
+    color: var(--accent2);
+    font-size: 0.75rem;
+    margin-bottom: 0.35rem;
+}
+.about-subtitle {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+}
+
+/* about + education – tablet: tighter columns */
+@media (max-width: 1024px) {
+    .about-card { grid-template-columns: 1.15fr 1fr; gap: 2rem; }
+}
+
+/* about + education – mobile: stack vertically */
+@media (max-width: 900px) {
+    .about-card { grid-template-columns: 1fr; }
+}
 @media (max-width: 768px) {
-    .about-card { grid-template-columns: 1fr; padding: 1.25rem; gap: 1.5rem; }
+    .about-card { padding: 1.25rem; }
 }
 
 
@@ -439,6 +473,24 @@ body {
 .edu-degree { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem; }
 .edu-school { color: var(--text-muted); font-size: 0.85rem; }
 
+/* inside the education card the entries read as one clean list, not nested cards */
+.about-education .edu-list { gap: 0; }
+.about-education .edu-item {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 1rem 0;
+    flex-direction: column;   /* chip above the details – the column is narrow */
+    gap: 0.5rem;
+}
+.about-education .edu-year { min-width: 0; align-self: flex-start; }
+.about-education .edu-item:first-child { border-top: 0; padding-top: 0; }
+.about-education .edu-item:last-child { padding-bottom: 0; }
+.about-education .edu-item:hover { border-color: var(--border); transform: none; }
+.about-education .edu-item:hover .edu-degree { color: var(--accent); }
+.about-education .edu-degree { transition: color 0.25s; }
+
 /* education – mobile: stack YEAR above DEGREE so nothing overflows sideways */
 @media (max-width: 640px) {
     .edu-item {
@@ -457,7 +509,7 @@ body {
     grid-template-columns: repeat(4, 1fr);   /* 4 cards in one row on desktop */
     gap: 1.25rem;
 }
-@media (max-width: 1000px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1100px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px)  { .skills-grid { grid-template-columns: 1fr; } }
 .skill-card {
     background: var(--card-bg);
@@ -470,33 +522,56 @@ body {
     border-color: var(--accent);
     transform: translateY(-4px);
 }
-/* fixed icon height so every card title starts on the same line */
+/* fixed icon height so every card title starts on the same line.
+   Icons are kept small on purpose so the bars stay the focus */
 .skill-icon {
-    font-size: 1.8rem;
-    height: 2.2rem;
+    font-size: 1.5rem;
+    height: 1.8rem;
     display: flex;
     align-items: center;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
 }
 .skill-card h4 {
     font-size: 0.95rem;
     font-weight: 600;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
     color: var(--text);
 }
-.skill-card ul { list-style: none; }
-.skill-card ul li { padding: 7px 0; }
+
+/* icon and heading on the same line; each skill still takes a full row */
+.skill-card { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; column-gap: 0.4rem; padding-inline: 0.9rem; }
+.skill-card .skill-icon { margin-bottom: 1rem; flex-shrink: 0; }
+.skill-card h4 { flex: 1; min-width: 0; line-height: 1.5rem; font-size: 0.84rem; }
+.skill-card .skill-item { flex: 0 0 100%; }
+
+/* one named skill + its percentage + its bar */
+.skill-item { margin-bottom: 0.9rem; }
+.skill-item:last-child { margin-bottom: 0; }
+.skill-name { color: var(--text); font-size: 0.82rem; }
+.badge {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--accent2);
+    border: 1px solid rgba(123, 47, 255, 0.45);
+    background: rgba(123, 47, 255, 0.15);
+    border-radius: 99px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    vertical-align: 1px;
+}
 
 /* skill progress bar (like a music player's progress line) */
 .skill-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 0.5rem;
     font-size: 0.85rem;
     color: var(--text-muted);
     margin-bottom: 6px;
 }
-.skill-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); }
+.skill-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); flex-shrink: 0; }
 .skill-bar {
     height: 6px;
     background: var(--bg3);
@@ -547,6 +622,7 @@ body {
 .cert-info { min-width: 0; }
 .cert-info h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
 .cert-issuer { color: var(--text-muted); font-size: 0.85rem; }
+.cert-desc { color: var(--text); font-size: 0.82rem; margin-top: 0.5rem; }
 .cert-year {
     display: inline-block;
     font-family: var(--font-mono);
@@ -564,12 +640,26 @@ body {
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     border: 1px solid;
     border-radius: 4px;
     padding: 2px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+/* coloured dot makes the status readable at a glance */
+.cert-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
 }
 .cert-completed { color: #4ade80; background: rgba(74,222,128,0.10); border-color: rgba(74,222,128,0.35); }
-.cert-progress  { color: #b085ff; background: rgba(123,47,255,0.18); border-color: rgba(123,47,255,0.45); }
+.cert-progress  { color: #fbbf24; background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.40); }
 .cert-planned   { color: var(--text-muted); background: transparent; border-color: var(--border); border-style: dashed; }
 .cert-link {
     display: inline-block;
@@ -635,26 +725,24 @@ body {
     object-position: top;
 }
 
-/* category badge sits on top of the screenshot */
+/* category badge: right end of the title line, inside .project-info */
 .project-tag-badge {
-    position: absolute;
-    top: 10px;
-    right: 33px;
-    z-index: 1;
-    background: rgba(10,10,15,0.8);
+    float: right;          /* the title wraps around it, so they never overlap */
+    margin-left: 0.75rem;
+    margin-right: 2rem;    /* bigger number = further left */
     color: var(--accent);
     border: 1px solid var(--accent);
     font-size: 0.7rem;
-    padding: 3px 10px;
+    padding: 1px 10px;
     border-radius: 99px;
     font-family: var(--font-mono);
-    transition: opacity 0.25s, transform 0.25s;   /* smooth fade + slide */
+    transition: opacity 0.25s, transform 0.25s;
 }
-
-
+/* show on hover only where a mouse exists; phones always show it */
 @media (hover: hover) {
     .project-tag-badge { opacity: 0; transform: translateY(-6px); }
-    .project-card:hover .project-tag-badge { opacity: 1; transform: none; }
+    .project-card:hover .project-tag-badge,
+    .project-card:focus-within .project-tag-badge { opacity: 1; transform: none; }
 }
 
 /* title, description, tech tags */
@@ -815,16 +903,21 @@ button.btn-primary:disabled { opacity: 0.6; cursor: wait; }
     border-top: 1px solid var(--border);
 }
 
+/* copyright and social icons on one centered line (wraps only if the screen is too narrow) */
 .footer-inner {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;   /* left | center | right */
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem 2rem;
 }
 
 .footer-copy,
 .footer-built { font-size: 0.88rem; color: var(--text-muted); }
+.footer-note { font-size: 0.88rem; color: var(--text-muted); }
 
-.footer-social { display: flex; gap: 1.2rem; justify-content: flex-end; }
+.footer-social { display: flex; gap: 1.2rem; justify-content: center; align-items: center; }
 .footer-social a {
     display: grid;
     place-items: center;
@@ -833,15 +926,10 @@ button.btn-primary:disabled { opacity: 0.6; cursor: wait; }
 }
 .footer-social a:hover { color: var(--accent); transform: translateY(-3px); }
 
-/* footer – mobile: stack the three parts, centered */
+/* footer – mobile: same centered stack, a touch tighter */
 @media (max-width: 768px) {
-    .footer-inner {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        text-align: center;
-        gap: 0.75rem;
-    }
-    .footer-social { justify-content: center; }
+    .footer-inner { gap: 0.75rem 1.25rem; }
+    .footer-note { font-size: 0.82rem; }
 }
 
 
@@ -850,3 +938,56 @@ button.btn-primary:disabled { opacity: 0.6; cursor: wait; }
 :root { --footer-h: 124px; }
 #contact.page { min-height: calc(105vh - 60px - var(--footer-h)); padding: 2rem 0; }
 @media (max-width: 640px) { :root { --footer-h: 122px; } }
+
+
+/* ==========================================================
+   BACK TO TOP BUTTON
+   ========================================================== */
+.to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 90;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-size: 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;   /* hidden button can't be clicked or tabbed to */
+    transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+.to-top.show { opacity: 1; visibility: visible; transform: none; }
+
+
+/* certificates: one card per row, laid out like the project cards */
+.cert-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+.cert-info { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; }
+.cert-info > * { grid-column: 1; }
+.cert-info > .cert-link {
+    grid-column: 2;
+    grid-row: 1 / span 4;     /* button sits on the right, vertically centred */
+    align-self: center;
+    margin: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.cert-info > .cert-link:hover { border-color: var(--accent); background: rgba(0,212,255,0.08); }
+
+/* phones: button goes back under the details */
+@media (max-width: 640px) {
+    .cert-info { display: block; }
+    .cert-info > .cert-link { display: inline-block; margin-top: 0.75rem; }
+}
+
+
+/* navbar stays at the top while scrolling */
+.navbar { position: sticky; top: 0; z-index: 100; }
+.section { scroll-margin-top: 60px; }   /* headings aren't hidden behind it */
